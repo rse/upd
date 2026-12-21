@@ -305,7 +305,7 @@ import ducky             from "ducky"
         head: [
             chalk.reset.bold("MODULE NAME"),
             chalk.reset.bold("VERSION ") + chalk.red.bold("OLD"),
-            chalk.reset.bold("VERSION ") + chalk.green.bold("NEW"),
+            chalk.reset.bold("VERSION ") + chalk.blue.bold("NEW"),
             chalk.reset.bold("STATE")
         ],
         colWidths: [ 37, 14, 14, 9 ],
@@ -330,7 +330,7 @@ import ducky             from "ducky"
                 mark("red", spec.sNew, spec.sOld) :
                 chalk.grey(spec.sOld)
             const newer = spec.state === "updated" ?
-                mark("green", spec.sOld, spec.sNew) :
+                mark("blue", spec.sOld, spec.sNew) :
                 chalk.grey(spec.sNew)
 
             /*  determine state column  */
@@ -338,7 +338,7 @@ import ducky             from "ducky"
             if (argv.nop)
                 state = chalk.grey("kept")
             else if (spec.state === "updated")
-                state = chalk.green(spec.state)
+                state = chalk.blue(spec.state)
             else if (spec.state === "error")
                 state = chalk.red(spec.state)
             else
@@ -364,7 +364,7 @@ import ducky             from "ducky"
             style: { "padding-left": 1, "padding-right": 1, border: [ "grey" ], compact: true },
             chars: { "left-mid": "", mid: "", "mid-mid": "", "right-mid": "" }
         })
-        table.push([ chalk.green("ALL PACKAGE DEPENDENCIES UP-TO-DATE") ])
+        table.push([ chalk.blue("ALL PACKAGE DEPENDENCIES UP-TO-DATE") ])
         let output = table.toString()
         if (argv.noColor)
             output = stripAnsi(output)
