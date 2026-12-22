@@ -257,7 +257,9 @@ import ducky             from "ducky"
                 else if (semver.gt(spec.vOld, spec.vNew))
                     spec.state = "kept"
                 else {
-                    spec.state = "updated"
+                    /*  distinguish major/minor version upgrades from patch version updates  */
+                    spec.state = semver.major(spec.vOld) === semver.major(spec.vNew)
+                        && semver.minor(spec.vOld) === semver.minor(spec.vNew) ? "updated" : "upgraded"
                     updates++
 
                     /*  update manifest  */
@@ -308,7 +310,7 @@ import ducky             from "ducky"
             chalk.reset.bold("VERSION ") + chalk.blue.bold("NEW"),
             chalk.reset.bold("STATE")
         ],
-        colWidths: [ 37, 14, 14, 9 ],
+        colWidths: [ 36, 14, 14, 10 ],
         style: { "padding-left": 1, "padding-right": 1, border: [ "grey" ], compact: true },
         chars: { "left-mid": "", mid: "", "mid-mid": "", "right-mid": "" }
     })
@@ -317,19 +319,20 @@ import ducky             from "ducky"
     for (const name of Object.keys(manifest)) {
         for (const spec of manifest[name]) {
             /*  short-circuit processing  */
-            if (!(spec.state === "updated" || spec.state === "error" || argv.all))
+            const changed = spec.state === "updated" || spec.state === "upgraded"
+            if (!(changed || spec.state === "error" || argv.all))
                 continue
 
             /*  determine module name column  */
-            const module = spec.state === "updated" ?
+            const module = changed ?
                 chalk.reset(name) :
                 chalk.grey(name)
 
             /*  determine older/newer columns  */
-            const older = spec.state === "updated" ?
+            const older = changed ?
                 mark("red", spec.sNew, spec.sOld) :
                 chalk.grey(spec.sOld)
-            const newer = spec.state === "updated" ?
+            const newer = changed ?
                 mark("blue", spec.sOld, spec.sNew) :
                 chalk.grey(spec.sNew)
 
@@ -339,6 +342,8 @@ import ducky             from "ducky"
                 state = chalk.grey("kept")
             else if (spec.state === "updated")
                 state = chalk.blue(spec.state)
+            else if (spec.state === "upgraded")
+                state = chalk.blue.bold(spec.state)
             else if (spec.state === "error")
                 state = chalk.red(spec.state)
             else

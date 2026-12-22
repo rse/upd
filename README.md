@@ -60,6 +60,9 @@ $ upd [-h] [-V] [-q] [-n] [-C] [-f <file>] [-g] [-a] [-c <concurrency>] [<patter
   Positive or negative (if prefixed with `!`) Glob pattern for matching
   names of dependencies to update.
 
+In the output, the state `updated` indicates a patch version change and
+the state `upgraded` indicates a major or minor version change.
+
 License
 -------
 
